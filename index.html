@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#173404">
-<meta name="robots" content="noindex,nofollow">
 <title>Bean Feasa</title>
 <meta name="description" content="A daily saying from the wise women of Irish myth and history.">
 <meta property="og:type" content="website">
@@ -67,6 +66,8 @@
   .ghost{background:none;color:#EAF3DE;border:1px solid var(--leaf2)}
   .foot{text-align:center;font-size:12px;color:var(--leaf2);margin:14px 0 0}
   .foot a{color:var(--leaf2)}
+  .made{text-align:center;margin:16px 0 0}
+  .made img{width:min(200px,60%);height:auto;opacity:.85}
   .today{background:none;border:0;color:var(--gold);text-decoration:underline;font-size:13px;padding:0}
 
   /* Tell me more */
@@ -136,6 +137,7 @@
   </div>
   <p class="foot" id="foot"></p>
   <span class="band endband" data-band="gold" aria-hidden="true"></span>
+  <div class="made"><img src="ste-logo.png" width="560" height="76" alt="Created By The Spectrum Tech Engine" class="ste-logo"></div>
 </main>
 
 <section id="more" aria-label="Tell me more">
@@ -216,6 +218,9 @@ document.addEventListener('visibilitychange', () => {
   const t = irishToday(); if (t !== today) { if (shown === today) shown = t; today = t; render(); }
 });
 
+// ---- Owner stats: anonymous counts only (does nothing if ste-owner.js has not loaded) ----
+const count = (fn, ...a) => { try { if (window.STE && STE[fn]) STE[fn](...a); } catch (e) {} };
+
 // ---- Tell me more ----
 function openMore(push) {
   const w = WOMEN[pick(shown).w];
@@ -230,7 +235,7 @@ function openMore(push) {
   $('mSrc').textContent = 'Where the story comes from: ' + w.source;
   $('back').innerHTML = '&#8592; Back to ' + (shown === today ? 'today' : 'the saying');
   $('more').classList.add('on'); $('more').scrollTop = 0;
-  if (push) history.pushState({ more: 1 }, '', '#more');
+  if (push) { history.pushState({ more: 1 }, '', '#more'); count('detail', 'story-' + pick(shown).w); }
 }
 function closeMore() { $('more').classList.remove('on'); }
 $('moreBtn').onclick = () => openMore(true);
@@ -292,10 +297,10 @@ $('share').onclick = async () => {
   const text = (d.t === 's' ? d.ga + ' (' + d.q + ')' : '"' + d.q + '"') + ' Bean Feasa ' + url;
   try {
     const blob = await makeCard(), file = new File([blob], 'bean-feasa.png', { type: 'image/png' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text }); return; }
-    if (navigator.share) { await navigator.share({ text, url }); return; }
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text }); count('track', 'share'); return; }
+    if (navigator.share) { await navigator.share({ text, url }); count('track', 'share'); return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'bean-feasa.png'; a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Picture saved');
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Picture saved'); count('track', 'share');
   } catch (e) { if (e && e.name !== 'AbortError') toast('Couldn\'t share this time'); }
 };
 
